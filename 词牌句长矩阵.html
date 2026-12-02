@@ -21,7 +21,7 @@
     background:var(--paper);
     color:var(--ink);
     font-family:"Sarasa Mono SC","Noto Sans Mono CJK SC",NSimSun,SimSun,Consolas,ui-monospace,monospace;
-    font-size:12px;
+    font-size:14px;
     -webkit-font-smoothing:antialiased;
     padding:0 0 60px;
   }
@@ -40,7 +40,7 @@
   }
   header p{
     margin:0;
-    font-size:12px;
+    font-size:14px;
     line-height:1.95;
     color:var(--ink-soft);
     font-weight:400;
@@ -60,7 +60,7 @@
     display:flex;
     align-items:center;
     gap:6px;
-    font-size:11.5px;
+    font-size:13px;
     color:var(--ink-soft);
   }
   .legend-chip{
@@ -80,6 +80,7 @@
     padding:14px 0 13px;
     border-top:1px solid var(--line);
     border-bottom:1px solid var(--line);
+    overflow-x:auto;
   }
   .stats-head{
     display:flex;
@@ -89,12 +90,12 @@
   }
   .stats-head h2{
     margin:0;
-    font-size:13px;
+    font-size:15px;
     font-weight:700;
     letter-spacing:.08em;
   }
   .stats-head .sub{
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink-soft);
   }
   table.stat{
@@ -104,7 +105,7 @@
     position:static;
     border:0;
     padding:0 0 6px;
-    font-size:11px;
+    font-size:12.5px;
     font-weight:400;
     color:var(--ink-soft);
     text-align:left;
@@ -112,7 +113,7 @@
     letter-spacing:0;
   }
   table.stat td{
-    padding:2px 0;
+    padding:7px 7px;
     height:auto;
     vertical-align:middle;
     border:0;
@@ -120,34 +121,42 @@
   table.stat tbody tr:hover td{background:transparent;}
   .st-name{
     width:52px;
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink-soft);
     white-space:nowrap;
   }
-  .track{
-    width:184px;
-    padding-right:14px;
+  td.metric{
+    padding:7px 20px 7px 0;
+    vertical-align:middle;
   }
-  .track .fill{
+  .m-in{
+    display:flex;
+    align-items:center;
+    gap:22px;
+  }
+  .m-in .bar{
+    flex:0 0 120px;
+    display:block;
+  }
+  .m-in .fill{
     display:block;
     height:9px;
     border-radius:1px;
   }
-  .track .fill.hatch{
+  .m-in .fill.hatch{
     background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 4px);
   }
-  .pct{
-    width:46px;
-    font-size:11px;
+  .m-in .pv{
+    flex:0 0 50px;
+    font-size:12.5px;
     text-align:right;
     font-variant-numeric:tabular-nums;
-    padding-right:18px;
     color:var(--ink);
     white-space:nowrap;
   }
   .stats-note{
     margin:9px 0 0;
-    font-size:11px;
+    font-size:13px;
     line-height:1.9;
     color:var(--ink-soft);
     max-width:900px;
@@ -172,7 +181,7 @@
     z-index:6;
     background:var(--paper);
     border-bottom:1.5px solid var(--ink);
-    font-size:11px;
+    font-size:12.5px;
     font-weight:500;
     letter-spacing:.06em;
     color:var(--ink-soft);
@@ -211,7 +220,7 @@
     background:var(--paper);
     text-align:left;
     font-weight:400;
-    font-size:12px;
+    font-size:14px;
     letter-spacing:0;
     padding:0 6px 0 2px;
     white-space:nowrap;
@@ -225,7 +234,7 @@
     background:var(--paper);
     box-shadow:1px 0 0 var(--line);
     padding:0 8px;
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink-soft);
     white-space:nowrap;
     vertical-align:middle;
@@ -238,15 +247,16 @@
   }
   tbody td.c-num{
     text-align:center;
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink-soft);
     background:var(--paper);
   }
   tbody tr{transition:background .12s ease;}
+  tbody td, tbody th{transition:background .12s ease;}
   tbody tr:hover th.c-name,
   tbody tr:hover td.c-poet,
-  tbody tr:hover td.c-num{background:#f2ecdf;}
-  tbody tr:hover td.c-cell{background:#fbf6ec;}
+  tbody tr:hover td.c-num,
+  tbody tr:hover td.c-cell{background:#f0ebe2;}
 
   /* ===== 单元格：长条 + 例词句 ===== */
   .cell{
@@ -281,7 +291,7 @@
   tbody tr:hover .bar{filter:saturate(1.2) brightness(1.04);}
   .cell.void .dash{
     display:block;
-    font-size:11px;
+    font-size:12.5px;
     color:#cfc7b8;
   }
 
@@ -295,14 +305,14 @@
     border:1px solid var(--line);
     border-radius:3px;
     background:#f3eee2;
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink);
     align-self:center;
   }
   .hud[hidden]{display:none;}
   .hud button{
     font:inherit;
-    font-size:11px;
+    font-size:12.5px;
     color:var(--ink-soft);
     background:transparent;
     border:1px solid var(--line);
@@ -319,7 +329,7 @@
     pointer-events:none;
     background:#23201c;
     color:#faf8f4;
-    font-size:11.5px;
+    font-size:12.5px;
     line-height:1.6;
     padding:6px 10px;
     border-radius:4px;
@@ -334,7 +344,7 @@
   /* ===== 页脚 ===== */
   footer{
     margin:24px 40px 0;
-    font-size:11.5px;
+    font-size:13px;
     line-height:2;
     color:var(--ink-soft);
     font-weight:300;
@@ -365,8 +375,8 @@
 
 <section class="stats">
   <div class="stats-head">
-    <h2>句长分布 · 三种口径对照</h2>
-    <span class="sub">按句位计数 / 按字数加权 / 按词牌等权</span>
+    <h2>句长分布 · 三种口径 + 位置切片</h2>
+    <span class="sub">按句位计数 / 按字数加权 / 按词牌等权 · 首句、次句</span>
   </div>
   <table class="stat" id="statTable"></table>
   <p class="stats-note" id="statsNote"></p>
@@ -441,7 +451,35 @@ const DATA = [
   ["声声慢","李清照",["寻寻觅觅","冷冷清清","凄凄惨惨戚戚","乍暖还寒时候","最难将息","三杯两盏淡酒","怎敌他","晚来风急","雁过也","正伤心","却是旧时相识","满地黄花堆积","憔悴损","如今有谁堪摘","守着窗儿","独自怎生得黑","梧桐更兼细雨","到黄昏","点点滴滴","这次第","怎一个愁字了得"]],
   ["八声甘州","柳永",["对潇潇暮雨洒江天","一番洗清秋","渐霜风凄紧","关河冷落","残照当楼","是处红衰翠减","苒苒物华休","惟有长江水","无语东流","不忍登高临远","望故乡渺邈","归思难收","叹年来踪迹","何事苦淹留","想佳人","妆楼颙望","误几回","天际识归舟","争知我","倚阑干处","正恁凝愁"]],
   ["沁园春","苏轼",["孤馆灯青","野店鸡号","旅枕梦残","渐月华收练","晨霜耿耿","云山摛锦","朝露漙漙","世路无穷","劳生有限","似此区区长鲜欢","微吟罢","凭征鞍无语","往事千端","当时共客长安","似二陆初来俱少年","有笔头千字","胸中万卷","致君尧舜","此事何难","用舍由时","行藏在我","袖手何妨闲处看","身长健","但优游卒岁","且斗尊前"]],
-  ["雨霖铃","柳永",["寒蝉凄切","对长亭晚","骤雨初歇","都门帐饮无绪","留恋处","兰舟催发","执手相看泪眼","竟无语凝噎","念去去","千里烟波","暮霭沉沉楚天阔","多情自古伤离别","更那堪","冷落清秋节","今宵酒醒何处","杨柳岸","晓风残月","此去经年","应是良辰好景虚设","便纵有千种风情","更与何人说"]]
+  ["雨霖铃","柳永",["寒蝉凄切","对长亭晚","骤雨初歇","都门帐饮无绪","留恋处","兰舟催发","执手相看泪眼","竟无语凝噎","念去去","千里烟波","暮霭沉沉楚天阔","多情自古伤离别","更那堪","冷落清秋节","今宵酒醒何处","杨柳岸","晓风残月","此去经年","应是良辰好景虚设","便纵有千种风情","更与何人说"]],
+
+  /* ↑ 以上为「按知名度」挑的 54 调；以下 26 调据杜肇昆《宋词常用词牌的统计分析》补入 */
+  ["点绛唇","李清照",["蹴罢秋千","起来慵整纤纤手","露浓花瘦","薄汗轻衣透","见客入来","袜刬金钗溜","和羞走","倚门回首","却把青梅嗅"]],
+  ["水龙吟","苏轼",["似花还似非花","也无人惜从教坠","抛家傍路","思量却是","无情有思","萦损柔肠","困酣娇眼","欲开还闭","梦随风万里","寻郎去处","又还被","莺呼起","不恨此花飞尽","恨西园","落红难缀","晓来雨过","遗踪何在","一池萍碎","春色三分","二分尘土","一分流水","细看来","不是杨花","点点是离人泪"]],
+  ["满庭芳","秦观",["山抹微云","天连衰草","画角声断谯门","暂停征棹","聊共引离尊","多少蓬莱旧事","空回首","烟霭纷纷","斜阳外","寒鸦万点","流水绕孤村","销魂","当此际","香囊暗解","罗带轻分","谩赢得青楼","薄幸名存","此去何时见也","襟袖上","空惹啼痕","伤情处","高城望断","灯火已黄昏"]],
+  ["朝中措","欧阳修",["平山栏槛倚晴空","山色有无中","手种堂前垂柳","别来几度春风","文章太守","挥毫万字","一饮千钟","行乐直须年少","尊前看取衰翁"]],
+  ["贺新郎","辛弃疾",["甚矣吾衰矣","怅平生","交游零落","只今余几","白发空垂三千丈","一笑人间万事","问何物","能令公喜","我见青山多妩媚","料青山","见我应如是","情与貌","略相似","一尊搔首东窗里","想渊明","停云诗就","此时风味","江左沉酣求名者","岂识浊醪妙理","回首叫","云飞风起","不恨古人吾不见","恨古人","不见吾狂耳","知我者","二三子"]],
+  ["南乡子","辛弃疾",["何处望神州","满眼风光北固楼","千古兴亡多少事","悠悠","不尽长江滚滚流","年少万兜鍪","坐断东南战未休","天下英雄谁敌手","曹刘","生子当如孙仲谋"]],
+  ["柳梢青","蔡伸",["数声鶗鴂","可怜又是","春归时节","满院东风","海棠铺绣","梨花飘雪","丁香露泣残枝","算未比","愁肠寸结","自是休文","多情多感","不干风月"]],
+  ["洞仙歌","苏轼",["冰肌玉骨","自清凉无汗","水殿风来暗香满","绣帘开","一点明月窥人","人未寝","欹枕钗横鬓乱","起来携素手","庭户无声","时见疏星渡河汉","试问夜如何","夜已三更","金波淡","玉绳低转","但屈指","西风几时来","又不道流年","暗中偷换"]],
+  ["醉落魄","苏轼",["苍颜华发","故山归计何时决","旧交新贵音书绝","惟有佳人","犹作殷勤别","离亭欲去歌声咽","潇潇细雨凉吹颊","泪珠不用罗巾裛","弹在罗衫","图得见时说"]],
+  ["蓦山溪","姜夔",["与鸥为客","绿野留吟屐","两行柳垂阴","是当日","仙翁手植","一亭寂寞","烟外带愁横","荷冉冉","展凉云","横卧虹千尺","才因老尽","秀句君休觅","万绿正迷人","更愁入","山阳夜笛","百年心事","惟有玉阑知","吟未了","放船回","月下空相忆"]],
+  ["木兰花慢","柳永",["拆桐花烂漫","乍疏雨","洗清明","正艳杏烧林","缃桃绣野","芳景如屏","倾城","尽寻胜去","骤雕鞍绀幰出郊坰","风暖繁弦脆管","万家竞奏新声","盈盈","斗草踏青","人艳冶","递逢迎","向路傍往往","遗簪堕珥","珠翠纵横","欢情","对佳丽地","信金罍罄竭玉山倾","拚却明朝永日","画堂一枕春酲"]],
+  ["小重山","岳飞",["昨夜寒蛩不住鸣","惊回千里梦","已三更","起来独自绕阶行","人悄悄","帘外月胧明","白首为功名","旧山松竹老","阻归程","欲将心事付瑶琴","知音少","弦断有谁听"]],
+  ["瑞鹤仙","周邦彦",["悄郊原带郭","行路永","客去车尘漠漠","斜阳映山落","敛余红","犹恋孤城阑角","凌波步弱","过短亭","何用素约","有流莺劝我","重解绣鞍","缓引春酌","不记归时早暮","上马谁扶","醒眠朱阁","惊飙动幕","扶残醉","绕红药","叹西园","已是花深无地","东风何事又恶","任流光过却","犹喜洞天自乐"]],
+  ["玉楼春","宋祁",["东城渐觉风光好","縠皱波纹迎客棹","绿杨烟外晓寒轻","红杏枝头春意闹","浮生长恨欢娱少","肯爱千金轻一笑","为君持酒劝斜阳","且向花间留晚照"]],
+  ["摸鱼儿","辛弃疾",["更能消","几番风雨","匆匆春又归去","惜春长怕花开早","何况落红无数","春且住","见说道","天涯芳草无归路","怨春不语","算只有殷勤","画檐蛛网","尽日惹飞絮","长门事","准拟佳期又误","蛾眉曾有人妒","千金纵买相如赋","脉脉此情谁诉","君莫舞","君不见","玉环飞燕皆尘土","闲愁最苦","休去倚危栏","斜阳正在","烟柳断肠处"]],
+  ["感皇恩","贺铸",["兰芷满汀洲","游丝横路","罗袜尘生步","迎顾","整鬟颦黛","脉脉两情难语","细风吹柳絮","人南渡","回首旧游","山无重数","花底深朱户","何处","半黄梅子","向晚一帘疏雨","断魂分付与","春将去"]],
+  ["醉蓬莱","柳永",["渐亭皋叶下","陇首云飞","素秋新霁","华阙中天","锁葱葱佳气","嫩菊黄深","拒霜红浅","近宝阶香砌","玉宇无尘","金茎有露","碧天如水","正值升平","万几多暇","夜色澄鲜","漏声迢递","南极星中","有老人呈瑞","此际宸游","凤辇何处","度管弦清脆","太液波翻","披香帘卷","月明风细"]],
+  ["忆秦娥","李白",["箫声咽","秦娥梦断秦楼月","秦楼月","年年柳色","灞陵伤别","乐游原上清秋节","咸阳古道音尘绝","音尘绝","西风残照","汉家陵阙"]],
+  ["千秋岁","秦观",["水边沙外","城郭春寒退","花影乱","莺声碎","飘零疏酒盏","离别宽衣带","人不见","碧云暮合空相对","忆昔西池会","鹓鹭同飞盖","携手处","今谁在","日边清梦断","镜里朱颜改","春去也","飞红万点愁如海"]],
+  ["霜天晓角","林逋",["冰清霜洁","昨夜梅花发","甚处玉龙三弄","声摇动","枝头月","梦绝","金兽爇","晓寒兰烬灭","要卷珠帘清赏","且莫扫","阶前雪"]],
+  ["喜迁莺","韦庄",["街鼓动","禁城开","天上探人回","凤衔金榜出云来","平地一声雷","莺已迁","龙已化","一夜满城车马","家家楼上簇神仙","争看鹤冲天"]],
+  ["行香子","苏轼",["清夜无尘","月色如银","酒斟时","须满十分","浮名浮利","虚苦劳神","叹隙中驹","石中火","梦中身","虽抱文章","开口谁亲","且陶陶","乐尽天真","几时归去","作个闲人","对一张琴","一壶酒","一溪云"]],
+  ["木兰花","韦庄",["独上小楼春欲暮","愁望玉关芳草路","消息断","不逢人","却敛细眉归绣户","坐看落花空叹息","罗袂湿斑红泪滴","千山万水不曾行","魂梦欲教何处觅"]],
+  ["祝英台近","辛弃疾",["宝钗分","桃叶渡","烟柳暗南浦","怕上层楼","十日九风雨","断肠片片飞红","都无人管","更谁劝","啼莺声住","鬓边觑","试把花卜归期","才簪又重数","罗帐灯昏","哽咽梦中语","是他春带愁来","春归何处","却不解","带将愁去"]],
+  ["汉宫春","辛弃疾",["春已归来","看美人头上","袅袅春幡","无端风雨","未肯收尽余寒","年时燕子","料今宵","梦到西园","浑未办","黄柑荐酒","更传青韭堆盘","却笑东风从此","便薰梅染柳","更没些闲","闲时又来镜里","转变朱颜","清愁不断","问何人","会解连环","生怕见","花开花落","朝来塞雁先还"]],
+  ["风流子","周邦彦",["新绿小池塘","风帘动","碎影舞斜阳","羡金屋去来","旧时巢燕","土花缭绕","前度莓墙","绣阁里","凤帏深几许","听得理丝簧","欲说又休","虑乖芳信","未歌先咽","愁近清觞","遥知新妆了","开朱户","应自待月西厢","最苦梦魂","今宵不到伊行","问甚时说与","佳音密耗","寄将秦镜","偷换韩香","天便教人","霎时厮见何妨"]]
 ];
 
 /* ===== 颜色：按字数分档 ===== */
@@ -675,7 +713,11 @@ document.addEventListener("click", e => {
   const T = rows.length;                             // 词牌数
 
   const segCnt = {}, charCnt = {}, tuneAvg = {};
+  const firstCnt = {}, secondCnt = {};
   rows.forEach(r => {
+    const a = r.segs[0], b = r.segs[1];
+    if (a) firstCnt[a.n] = (firstCnt[a.n] || 0) + 1;
+    if (b) secondCnt[b.n] = (secondCnt[b.n] || 0) + 1;
     const m = {};
     r.segs.forEach(s => { m[s.n] = (m[s.n] || 0) + 1; });
     Object.keys(m).forEach(k => {
@@ -690,8 +732,10 @@ document.addEventListener("click", e => {
   const pSeg  = n => segCnt[n] / S * 100;
   const pChar = n => charCnt[n] / C * 100;
   const pTune = n => tuneAvg[n] * 100;
-  const maxPct = Math.max(...ns.flatMap(n => [pSeg(n), pChar(n), pTune(n)]));
-  const W = 170;
+  const pFirst = n => (firstCnt[n] || 0) / T * 100;
+  const pSecond = n => (secondCnt[n] || 0) / T * 100;
+  const maxPct = Math.max(...ns.flatMap(n => [pSeg(n), pChar(n), pTune(n), pFirst(n), pSecond(n)]));
+  const W = 120;
 
   const table = document.getElementById("statTable");
 
@@ -700,9 +744,9 @@ document.addEventListener("click", e => {
   const h0 = document.createElement("th");
   h0.innerHTML = "<span>句长</span>";
   htr.appendChild(h0);
-  ["按句位（现状）", "按字数加权", "按词牌等权"].forEach(t => {
+  ["按句位", "按字数加权", "按词牌等权", "首句", "次句"].forEach(t => {
     const th = document.createElement("th");
-    th.colSpan = 2;
+    th.colSpan = 1;
     const s = document.createElement("span");
     s.textContent = t;
     th.appendChild(s);
@@ -722,22 +766,30 @@ document.addEventListener("click", e => {
     tdN.appendChild(sN);
     tr.appendChild(tdN);
 
-    [pSeg(n), pChar(n), pTune(n)].forEach((p, i) => {
-      const tdT = document.createElement("td");
-      tdT.className = "track";
+    [pSeg(n), pChar(n), pTune(n), pFirst(n), pSecond(n)].forEach((p, i) => {
+      const td = document.createElement("td");
+      td.className = "metric";
+
+      const wrap = document.createElement("div");
+      wrap.className = "m-in";
+
+      const bar = document.createElement("span");
+      bar.className = "bar";
+
       const fill = document.createElement("span");
       fill.className = "fill" + (i === 2 ? " hatch" : "");
       fill.style.width = (p / maxPct * W).toFixed(1) + "px";
       fill.style.background = colorOf(n);
-      tdT.appendChild(fill);
-      tr.appendChild(tdT);
+      bar.appendChild(fill);
+      wrap.appendChild(bar);
 
-      const tdP = document.createElement("td");
-      tdP.className = "pct";
-      const sP = document.createElement("span");
-      sP.textContent = p.toFixed(1) + "%";
-      tdP.appendChild(sP);
-      tr.appendChild(tdP);
+      const pv = document.createElement("span");
+      pv.className = "pv";
+      pv.textContent = p.toFixed(1) + "%";
+      wrap.appendChild(pv);
+
+      td.appendChild(wrap);
+      tr.appendChild(td);
     });
 
     tbody.appendChild(tr);
@@ -751,9 +803,16 @@ document.addEventListener("click", e => {
     if (g > gap) { gap = g; worst = n; }
   });
 
+  let topFirst = ns[0], topFirstC = 0, topSecond = ns[0], topSecondC = 0;
+  ns.forEach(n => {
+    if ((firstCnt[n] || 0) > topFirstC) { topFirstC = firstCnt[n]; topFirst = n; }
+    if ((secondCnt[n] || 0) > topSecondC) { topSecondC = secondCnt[n]; topSecond = n; }
+  });
+
   document.getElementById("statsNote").innerHTML =
     `<span>三种口径的分母不同：<b>按句位</b>是每句记一票（长调因句多而被放大）；<b>按字数加权</b>是每字记一票（长句被放大）；<b>按词牌等权</b>是先在每个词牌内部算占比、再对 ${T} 个词牌求平均（消除长调压制，最接近“某调子里这句话有多常见”）。</span><br>` +
-    `<span>本次差异最大的是 <b>${worst} 字句</b>：句位口径 ${pSeg(worst).toFixed(1)}%，词牌等权口径 ${pTune(worst).toFixed(1)}%，相差 ${gap.toFixed(1)} 个百分点——这一档最受样本中长调多少的影响，引用时要谨慎。</span>`;
+    `<span>本次差异最大的是 <b>${worst} 字句</b>：句位口径 ${pSeg(worst).toFixed(1)}%，词牌等权口径 ${pTune(worst).toFixed(1)}%，相差 ${gap.toFixed(1)} 个百分点——这一档最受样本中长调多少的影响，引用时要谨慎。</span><br>` +
+    `<span><b>首句</b>与<b>次句</b>的分母是 ${T} 个词牌，只看固定位置：首句最常见 <b>${topFirst} 字</b>（${topFirstC} 个词牌，${pFirst(topFirst).toFixed(1)}%），次句最常见 <b>${topSecond} 字</b>（${topSecondC} 个）。两者合计未必 100%——不是每个字数都在这个位置上出现过。</span>`;
 })();
 
 /* ===== 页脚 ===== */
