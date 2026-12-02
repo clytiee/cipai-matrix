@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词牌句长矩阵 · 例词逐句对照</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --paper:#faf8f4;
+    --ink:#23201c;
+    --ink-soft:#6b6358;
+    --line:#e3ddd2;
+    --accent:#8a6a3f;
+    --cw:122px;
+    --unit:12px;     /* 每字宽 = 例词字号，条形与例句由此等宽 */
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Sarasa Mono SC","Noto Sans Mono CJK SC",NSimSun,SimSun,Consolas,ui-monospace,monospace;
+    font-size:12px;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 60px;
+  }
+
+  /* ===== 页头 ===== */
+  header{
+    padding:42px 40px 18px;
+    border-bottom:1px solid var(--line);
+  }
+  header h1{
+    margin:0 0 9px;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:.06em;
+  }
+  header p{
+    margin:0;
+    font-size:12px;
+    line-height:1.95;
+    color:var(--ink-soft);
+    font-weight:400;
+    max-width:1000px;
+  }
+  header p b{font-weight:500;color:var(--ink);}
+
+  /* ===== 图例 ===== */
+  .legend{
+    padding:16px 40px 4px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px 20px;
+    align-items:center;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+  .legend-chip{
+    display:block;
+    height:8px;
+    border-radius:2px;
+  }
+  .legend-num{
+    font-variant-numeric:tabular-nums;
+    font-weight:500;
+    color:var(--ink);
+  }
+
+  /* ===== 统计面板 ===== */
+  .stats{
+    margin:12px 40px 0;
+    padding:14px 0 13px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .stats-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:9px;
+  }
+  .stats-head h2{
+    margin:0;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.08em;
+  }
+  .stats-head .sub{
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  table.stat{
+    border-collapse:collapse;
+  }
+  table.stat thead th{
+    position:static;
+    border:0;
+    padding:0 0 6px;
+    font-size:11px;
+    font-weight:400;
+    color:var(--ink-soft);
+    text-align:left;
+    background:transparent;
+    letter-spacing:0;
+  }
+  table.stat td{
+    padding:2px 0;
+    height:auto;
+    vertical-align:middle;
+    border:0;
+  }
+  table.stat tbody tr:hover td{background:transparent;}
+  .st-name{
+    width:52px;
+    font-size:11px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .track{
+    width:184px;
+    padding-right:14px;
+  }
+  .track .fill{
+    display:block;
+    height:9px;
+    border-radius:1px;
+  }
+  .track .fill.hatch{
+    background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 4px);
+  }
+  .pct{
+    width:46px;
+    font-size:11px;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+    padding-right:18px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .stats-note{
+    margin:9px 0 0;
+    font-size:11px;
+    line-height:1.9;
+    color:var(--ink-soft);
+    max-width:900px;
+  }
+  .stats-note b{font-weight:500;color:var(--ink);}
+
+  /* ===== 表格 ===== */
+  .wrap{
+    margin:12px 40px 0;
+    overflow-x:auto;
+    overflow-y:visible;
+    padding-bottom:8px;
+  }
+  table{
+    border-collapse:separate;
+    border-spacing:0;
+    font-variant-numeric:tabular-nums;
+  }
+  thead th{
+    position:sticky;
+    top:0;
+    z-index:6;
+    background:var(--paper);
+    border-bottom:1.5px solid var(--ink);
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    padding:0 0 7px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  thead th.c-name{
+    position:sticky;
+    left:0;
+    z-index:8;
+    text-align:left;
+    padding-left:2px;
+    width:118px;
+    min-width:118px;
+    background:var(--paper);
+  }
+  thead th.c-poet{
+    position:sticky;
+    left:118px;
+    z-index:8;
+    text-align:left;
+    width:74px;
+    min-width:74px;
+    padding-left:8px;
+    background:var(--paper);
+    box-shadow:1px 0 0 var(--line);
+  }
+  thead th.c-num{width:34px;min-width:34px;}
+  thead th.c-col{width:var(--cw);min-width:var(--cw);}
+
+  tbody th.c-name{
+    position:sticky;
+    left:0;
+    z-index:4;
+    background:var(--paper);
+    text-align:left;
+    font-weight:400;
+    font-size:12px;
+    letter-spacing:0;
+    padding:0 6px 0 2px;
+    white-space:nowrap;
+    height:44px;
+    vertical-align:middle;
+  }
+  tbody td.c-poet{
+    position:sticky;
+    left:118px;
+    z-index:4;
+    background:var(--paper);
+    box-shadow:1px 0 0 var(--line);
+    padding:0 8px;
+    font-size:11px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    vertical-align:middle;
+  }
+  tbody td{
+    padding:0;
+    height:44px;
+    vertical-align:middle;
+    border-bottom:1px solid transparent;
+  }
+  tbody td.c-num{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:var(--paper);
+  }
+  tbody tr{transition:background .12s ease;}
+  tbody tr:hover th.c-name,
+  tbody tr:hover td.c-poet,
+  tbody tr:hover td.c-num{background:#f2ecdf;}
+  tbody tr:hover td.c-cell{background:#fbf6ec;}
+
+  /* ===== 单元格：长条 + 例词句 ===== */
+  .cell{
+    width:var(--cw);
+    padding:0 4px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:4px;
+  }
+  .bar{
+    display:block;
+    height:10px;
+    border-radius:1px;
+    cursor:pointer;
+    transition:opacity .16s ease, filter .12s ease, box-shadow .16s ease;
+  }
+  .bar.dim{opacity:.12;}
+  .bar.focus{box-shadow:inset 0 0 0 1.5px rgba(35,32,28,.55);}
+  tbody tr:hover .bar.dim{opacity:.3;}
+  .line{
+    display:block;
+    font-family:inherit;
+    font-size:12px;
+    line-height:1;
+    color:var(--ink);
+    white-space:pre;
+    letter-spacing:0;
+    font-variant-ligatures:none;
+    font-kerning:none;
+  }
+  tbody tr:hover .bar{filter:saturate(1.2) brightness(1.04);}
+  .cell.void .dash{
+    display:block;
+    font-size:11px;
+    color:#cfc7b8;
+  }
+
+  /* ===== 聚焦状态条 ===== */
+  .hud{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin:4px 40px 0;
+    padding:5px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#f3eee2;
+    font-size:11px;
+    color:var(--ink);
+    align-self:center;
+  }
+  .hud[hidden]{display:none;}
+  .hud button{
+    font:inherit;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:1px 7px;
+    cursor:pointer;
+  }
+  .hud button:hover{background:#e8e0cf;color:var(--ink);}
+
+  /* ===== 悬浮提示 ===== */
+  #tip{
+    position:fixed;
+    z-index:50;
+    pointer-events:none;
+    background:#23201c;
+    color:#faf8f4;
+    font-size:11.5px;
+    line-height:1.6;
+    padding:6px 10px;
+    border-radius:4px;
+    white-space:nowrap;
+    opacity:0;
+    transform:translate(-50%,-135%);
+    transition:opacity .1s ease;
+    font-variant-numeric:tabular-nums;
+  }
+  #tip.on{opacity:1;}
+
+  /* ===== 页脚 ===== */
+  footer{
+    margin:24px 40px 0;
+    font-size:11.5px;
+    line-height:2;
+    color:var(--ink-soft);
+    font-weight:300;
+    max-width:1180px;
+  }
+  footer b{font-weight:500;color:var(--ink);}
+
+  @media (max-width:760px){
+    header,.legend,footer{margin-left:0;padding-left:16px;padding-right:16px;}
+    .wrap{margin-left:0;margin-right:0;padding-left:16px;padding-right:16px;}
+    header h1{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>词牌句长矩阵 · 例词逐句对照</h1>
+  <p>每格一句：<b>上方长条的长度 = 该句字数 × 12px</b>（与下方例句同用定宽字体、同字号，故条的右端与文字右端严格对齐），颜色按字数分档；下方为该词牌最知名一首例词的对应句。上下片合并后按句序排列，行按「总句数 → 句1 → 句2 → …」升序。表格较宽，<b>可横向滚动</b>。</p>
+</header>
+
+<div class="legend" id="legend"></div>
+
+<div class="hud" id="hud" hidden>
+  <span id="hudText"></span>
+  <button id="hudClear" type="button">清除</button>
+</div>
+
+<section class="stats">
+  <div class="stats-head">
+    <h2>句长分布 · 三种口径对照</h2>
+    <span class="sub">按句位计数 / 按字数加权 / 按词牌等权</span>
+  </div>
+  <table class="stat" id="statTable"></table>
+  <p class="stats-note" id="statsNote"></p>
+</section>
+
+<div class="wrap">
+  <table id="grid">
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<footer id="footer"></footer>
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   数据：词牌 · 例词作者 · 例词逐句（按原文标点断句，不含标点）
+   句长由字符串长度自动计算，保证图表与例词严格一致
+   ========================================================= */
+const DATA = [
+  ["闲中好","段成式",["闲中好","尘务不萦心","坐对当窗木","看移三面阴"]],
+  ["梧桐影","吕岩",["明月斜","秋风冷","今夜故人来不来","教人立尽梧桐影"]],
+  ["醉妆词","王衍",["者边走","那边走","只是寻花柳","那边走","者边走","莫厌金杯酒"]],
+  ["捣练子","李煜",["深院静","小庭空","断续寒砧断续风","无奈夜长人不寐","数声和月到帘栊"]],
+  ["忆江南","白居易",["江南好","风景旧曾谙","日出江花红胜火","春来江水绿如蓝","能不忆江南"]],
+  ["潇湘神","刘禹锡",["斑竹枝","斑竹枝","泪痕点点寄相思","楚客欲听瑶瑟怨","潇湘深夜月明时"]],
+  ["章台柳","韩翃",["章台柳","章台柳","昔日青青今在否","纵使长条似旧垂","也应攀折他人手"]],
+  ["渔歌子","张志和",["西塞山前白鹭飞","桃花流水鳜鱼肥","青箬笠","绿蓑衣","斜风细雨不须归"]],
+  ["阳关曲","王维",["渭城朝雨浥轻尘","客舍青青柳色新","劝君更尽一杯酒","西出阳关无故人"]],
+  ["南歌子","温庭筠",["手里金鹦鹉","胸前绣凤凰","偷眼暗形相","不如从嫁与","作鸳鸯"]],
+  ["荷叶杯","温庭筠",["一点露珠凝冷","波影","满池塘","绿茎红艳两相乱","肠断","水风凉"]],
+  ["浣溪沙","晏殊",["一曲新词酒一杯","去年天气旧亭台","夕阳西下几时回","无可奈何花落去","似曾相识燕归来","小园香径独徘徊"]],
+  ["采莲子","皇甫松",["菡萏香连十顷陂","小姑贪戏采莲迟","晚来弄水船头湿","更脱红裙裹鸭儿"]],
+  ["如梦令","李清照",["昨夜雨疏风骤","浓睡不消残酒","试问卷帘人","却道海棠依旧","知否","知否","应是绿肥红瘦"]],
+  ["天仙子","张先",["水调数声持酒听","午醉醒来愁未醒","送春春去几时回","临晚镜","伤流景","往事后期空记省","沙上并禽池上暝","云破月来花弄影","重重帘幕密遮灯","风不定","人初静","明日落红应满径"]],
+  ["相见欢","李煜",["无言独上西楼","月如钩","寂寞梧桐深院锁清秋","剪不断","理还乱","是离愁","别是一般滋味在心头"]],
+  ["长相思","白居易",["汴水流","泗水流","流到瓜洲古渡头","吴山点点愁","思悠悠","恨悠悠","恨到归时方始休","月明人倚楼"]],
+  ["生查子","欧阳修",["去年元夜时","花市灯如昼","月上柳梢头","人约黄昏后","今年元夜时","月与灯依旧","不见去年人","泪湿春衫袖"]],
+  ["清平乐","黄庭坚",["春归何处","寂寞无行路","若有人知春去处","唤取归来同住","春无踪迹谁知","除非问取黄鹂","百啭无人能解","因风飞过蔷薇"]],
+  ["采桑子","欧阳修",["轻舟短棹西湖好","绿水逶迤","芳草长堤","隐隐笙歌处处随","无风水面琉璃滑","不觉船移","微动涟漪","惊起沙鸥掠岸飞"]],
+  ["减字木兰花","秦观",["天涯旧恨","独自凄凉人不问","欲见回肠","断尽金炉小篆香","黛蛾长敛","任是春风吹不展","困倚危楼","过尽飞鸿字字愁"]],
+  ["卜算子","陆游",["驿外断桥边","寂寞开无主","已是黄昏独自愁","更著风和雨","无意苦争春","一任群芳妒","零落成泥碾作尘","只有香如故"]],
+  ["好事近","朱敦儒",["摇首出红尘","醒醉更无时节","活计绿蓑青笠","惯披霜冲雪","晚来风定钓丝闲","上下是新月","千里水天一色","看孤鸿明灭"]],
+  ["谒金门","冯延巳",["风乍起","吹皱一池春水","闲引鸳鸯香径里","手挼红杏蕊","斗鸭阑干独倚","碧玉搔头斜坠","终日望君君不至","举头闻鹊喜"]],
+  ["画堂春","秦观",["落红铺径水平池","弄晴小雨霏霏","杏园憔悴杜鹃啼","无奈春归","柳外画楼独上","凭阑手撚花枝","放花无语对斜晖","此恨谁知"]],
+  ["阮郎归","晏几道",["天边金掌露成霜","云随雁字长","绿杯红袖趁重阳","人情似故乡","兰佩紫","菊簪黄","殷勤理旧狂","欲将沉醉换悲凉","清歌莫断肠"]],
+  ["西江月","辛弃疾",["明月别枝惊鹊","清风半夜鸣蝉","稻花香里说丰年","听取蛙声一片","七八个星天外","两三点雨山前","旧时茅店社林边","路转溪桥忽见"]],
+  ["浪淘沙","李煜",["帘外雨潺潺","春意阑珊","罗衾不耐五更寒","梦里不知身是客","一晌贪欢","独自莫凭栏","无限江山","别时容易见时难","流水落花春去也","天上人间"]],
+  ["眼儿媚","王雱",["杨柳丝丝弄轻柔","烟缕织成愁","海棠未雨","梨花先雪","一半春休","而今往事难重省","归梦绕秦楼","相思只在","丁香枝上","豆蔻梢头"]],
+  ["菩萨蛮","温庭筠",["小山重叠金明灭","鬓云欲度香腮雪","懒起画蛾眉","弄妆梳洗迟","照花前后镜","花面交相映","新帖绣罗襦","双双金鹧鸪"]],
+  ["诉衷情","陆游",["当年万里觅封侯","匹马戍梁州","关河梦断何处","尘暗旧貂裘","胡未灭","鬓先秋","泪空流","此生谁料","心在天山","身老沧洲"]],
+  ["虞美人","李煜",["春花秋月何时了","往事知多少","小楼昨夜又东风","故国不堪回首月明中","雕栏玉砌应犹在","只是朱颜改","问君能有几多愁","恰似一江春水向东流"]],
+  ["鹧鸪天","晏几道",["彩袖殷勤捧玉钟","当年拚却醉颜红","舞低杨柳楼心月","歌尽桃花扇底风","从别后","忆相逢","几回魂梦与君同","今宵剩把银釭照","犹恐相逢是梦中"]],
+  ["临江仙","杨慎",["滚滚长江东逝水","浪花淘尽英雄","是非成败转头空","青山依旧在","几度夕阳红","白发渔樵江渚上","惯看秋月春风","一壶浊酒喜相逢","古今多少事","都付笑谈中"]],
+  ["踏莎行","欧阳修",["候馆梅残","溪桥柳细","草薰风暖摇征辔","离愁渐远渐无穷","迢迢不断如春水","寸寸柔肠","盈盈粉泪","楼高莫近危阑倚","平芜尽处是春山","行人更在春山外"]],
+  ["蝶恋花","晏殊",["槛菊愁烟兰泣露","罗幕轻寒","燕子双飞去","明月不谙离恨苦","斜光到晓穿朱户","昨夜西风凋碧树","独上高楼","望尽天涯路","欲寄彩笺兼尺素","山长水阔知何处"]],
+  ["破阵子","辛弃疾",["醉里挑灯看剑","梦回吹角连营","八百里分麾下炙","五十弦翻塞外声","沙场秋点兵","马作的卢飞快","弓如霹雳弦惊","了却君王天下事","赢得生前身后名","可怜白发生"]],
+  ["渔家傲","范仲淹",["塞下秋来风景异","衡阳雁去无留意","四面边声连角起","千嶂里","长烟落日孤城闭","浊酒一杯家万里","燕然未勒归无计","羌管悠悠霜满地","人不寐","将军白发征夫泪"]],
+  ["一剪梅","李清照",["红藕香残玉簟秋","轻解罗裳","独上兰舟","云中谁寄锦书来","雁字回时","月满西楼","花自飘零水自流","一种相思","两处闲愁","此情无计可消除","才下眉头","却上心头"]],
+  ["苏幕遮","范仲淹",["碧云天","黄叶地","秋色连波","波上寒烟翠","山映斜阳天接水","芳草无情","更在斜阳外","黯乡魂","追旅思","夜夜除非","好梦留人睡","明月楼高休独倚","酒入愁肠","化作相思泪"]],
+  ["定风波","苏轼",["莫听穿林打叶声","何妨吟啸且徐行","竹杖芒鞋轻胜马","谁怕","一蓑烟雨任平生","料峭春风吹酒醒","微冷","山头斜照却相迎","回首向来萧瑟处","归去","也无风雨也无晴"]],
+  ["青玉案","辛弃疾",["东风夜放花千树","更吹落","星如雨","宝马雕车香满路","凤箫声动","玉壶光转","一夜鱼龙舞","蛾儿雪柳黄金缕","笑语盈盈暗香去","众里寻他千百度","蓦然回首","那人却在","灯火阑珊处"]],
+  ["江城子","苏轼",["十年生死两茫茫","不思量","自难忘","千里孤坟","无处话凄凉","纵使相逢应不识","尘满面","鬓如霜","夜来幽梦忽还乡","小轩窗","正梳妆","相顾无言","惟有泪千行","料得年年肠断处","明月夜","短松冈"]],
+  ["风入松","吴文英",["听风听雨过清明","愁草瘗花铭","楼前绿暗分携路","一丝柳","一寸柔情","料峭春寒中酒","交加晓梦啼莺","西园日日扫林亭","依旧赏新晴","黄蜂频扑秋千索","有当时","纤手香凝","惆怅双鸳不到","幽阶一夜苔生"]],
+  ["少年游","周邦彦",["并刀如水","吴盐胜雪","纤手破新橙","锦幄初温","兽烟不断","相对坐调笙","低声问向谁行宿","城上已三更","马滑霜浓","不如休去","直是少人行"]],
+  ["鹊桥仙","秦观",["纤云弄巧","飞星传恨","银汉迢迢暗度","金风玉露一相逢","便胜却","人间无数","柔情似水","佳期如梦","忍顾鹊桥归路","两情若是久长时","又岂在","朝朝暮暮"]],
+  ["水调歌头","苏轼",["明月几时有","把酒问青天","不知天上宫阙","今夕是何年","我欲乘风归去","又恐琼楼玉宇","高处不胜寒","起舞弄清影","何似在人间","转朱阁","低绮户","照无眠","不应有恨","何事长向别时圆","人有悲欢离合","月有阴晴圆缺","此事古难全","但愿人长久","千里共婵娟"]],
+  ["念奴娇","苏轼",["大江东去","浪淘尽","千古风流人物","故垒西边","人道是","三国周郎赤壁","乱石穿空","惊涛拍岸","卷起千堆雪","江山如画","一时多少豪杰","遥想公瑾当年","小乔初嫁了","雄姿英发","羽扇纶巾","谈笑间","樯橹灰飞烟灭","故国神游","多情应笑我","早生华发","人生如梦","一尊还酹江月"]],
+  ["满江红","岳飞",["怒发冲冠","凭栏处","潇潇雨歇","抬望眼","仰天长啸","壮怀激烈","三十功名尘与土","八千里路云和月","莫等闲","白了少年头","空悲切","靖康耻","犹未雪","臣子恨","何时灭","驾长车","踏破贺兰山缺","壮志饥餐胡虏肉","笑谈渴饮匈奴血","待从头","收拾旧山河","朝天阙"]],
+  ["永遇乐","辛弃疾",["千古江山","英雄无觅","孙仲谋处","舞榭歌台","风流总被","雨打风吹去","斜阳草树","寻常巷陌","人道寄奴曾住","想当年","金戈铁马","气吞万里如虎","元嘉草草","封狼居胥","赢得仓皇北顾","四十三年","望中犹记","烽火扬州路","可堪回首","佛狸祠下","一片神鸦社鼓","凭谁问","廉颇老矣","尚能饭否"]],
+  ["声声慢","李清照",["寻寻觅觅","冷冷清清","凄凄惨惨戚戚","乍暖还寒时候","最难将息","三杯两盏淡酒","怎敌他","晚来风急","雁过也","正伤心","却是旧时相识","满地黄花堆积","憔悴损","如今有谁堪摘","守着窗儿","独自怎生得黑","梧桐更兼细雨","到黄昏","点点滴滴","这次第","怎一个愁字了得"]],
+  ["八声甘州","柳永",["对潇潇暮雨洒江天","一番洗清秋","渐霜风凄紧","关河冷落","残照当楼","是处红衰翠减","苒苒物华休","惟有长江水","无语东流","不忍登高临远","望故乡渺邈","归思难收","叹年来踪迹","何事苦淹留","想佳人","妆楼颙望","误几回","天际识归舟","争知我","倚阑干处","正恁凝愁"]],
+  ["沁园春","苏轼",["孤馆灯青","野店鸡号","旅枕梦残","渐月华收练","晨霜耿耿","云山摛锦","朝露漙漙","世路无穷","劳生有限","似此区区长鲜欢","微吟罢","凭征鞍无语","往事千端","当时共客长安","似二陆初来俱少年","有笔头千字","胸中万卷","致君尧舜","此事何难","用舍由时","行藏在我","袖手何妨闲处看","身长健","但优游卒岁","且斗尊前"]],
+  ["雨霖铃","柳永",["寒蝉凄切","对长亭晚","骤雨初歇","都门帐饮无绪","留恋处","兰舟催发","执手相看泪眼","竟无语凝噎","念去去","千里烟波","暮霭沉沉楚天阔","多情自古伤离别","更那堪","冷落清秋节","今宵酒醒何处","杨柳岸","晓风残月","此去经年","应是良辰好景虚设","便纵有千种风情","更与何人说"]]
+];
+
+/* ===== 颜色：按字数分档 ===== */
+const COLOR = {
+  2:"#9db4cc",
+  3:"#4a90e2",
+  4:"#38b6c4",
+  5:"#55c57a",
+  6:"#a8c93c",
+  7:"#f2c230",
+  8:"#f08a24",
+  9:"#e05548"
+};
+const colorOf = n => COLOR[n] || (n > 9 ? "#8e3b9e" : "#c9c2b4");
+
+const UNIT = 12;                         // 每字 12px，与例词字号严格相等 → 条与句等宽
+const MAX_LEN = Math.max(...DATA.flatMap(d => d[2].map(s => s.length)));
+
+/* ===== 行数据 + 排序：总句数 → 句1 → 句2 → …… ===== */
+const rows = DATA.map(([name, poet, lines]) => {
+  const segs = lines.map(t => ({ t, n: t.length }));
+  return {
+    name, poet, segs,
+    count: segs.length,
+    total: segs.reduce((a, s) => a + s.n, 0)
+  };
+});
+
+rows.sort((a, b) => {
+  if (a.count !== b.count) return a.count - b.count;
+  const m = Math.max(a.count, b.count);
+  for (let i = 0; i < m; i++) {
+    const x = a.segs[i] ? a.segs[i].n : -1;
+    const y = b.segs[i] ? b.segs[i].n : -1;
+    if (x !== y) return x - y;
+  }
+  return a.name.localeCompare(b.name, "zh");
+});
+
+const maxCols = rows.reduce((m, r) => Math.max(m, r.count), 0);
+
+/* ===== 图例 ===== */
+(function buildLegend(){
+  const used = [...new Set(rows.flatMap(r => r.segs.map(s => s.n)))].sort((a, b) => a - b);
+  const box = document.getElementById("legend");
+  used.forEach(n => {
+    const item = document.createElement("span");
+    item.className = "legend-item";
+
+    const chip = document.createElement("span");
+    chip.className = "legend-chip";
+    chip.style.background = colorOf(n);
+    chip.style.width = (n * UNIT * 0.55).toFixed(1) + "px";
+
+    const num = document.createElement("span");
+    num.className = "legend-num";
+    num.textContent = n;
+
+    const unit = document.createElement("span");
+    unit.textContent = "字";
+
+    item.append(chip, num, unit);
+    box.appendChild(item);
+  });
+})();
+
+/* ===== 表头 ===== */
+(function buildHead(){
+  const tr = document.createElement("tr");
+
+  const thName = document.createElement("th");
+  thName.className = "c-name";
+  const s0 = document.createElement("span");
+  s0.textContent = "词牌";
+  thName.appendChild(s0);
+  tr.appendChild(thName);
+
+  const thPoet = document.createElement("th");
+  thPoet.className = "c-poet";
+  const s1 = document.createElement("span");
+  s1.textContent = "例词";
+  thPoet.appendChild(s1);
+  tr.appendChild(thPoet);
+
+  ["句数","字数"].forEach(t => {
+    const th = document.createElement("th");
+    th.className = "c-num";
+    const s = document.createElement("span");
+    s.textContent = t;
+    th.appendChild(s);
+    tr.appendChild(th);
+  });
+
+  for (let i = 1; i <= maxCols; i++) {
+    const th = document.createElement("th");
+    th.className = "c-col";
+    const s = document.createElement("span");
+    s.textContent = i;
+    th.appendChild(s);
+    tr.appendChild(th);
+  }
+  document.getElementById("thead").appendChild(tr);
+})();
+
+/* ===== 表体 ===== */
+(function buildBody(){
+  const tbody = document.getElementById("tbody");
+  const tip = document.getElementById("tip");
+
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+
+    const th = document.createElement("th");
+    th.className = "c-name";
+    th.scope = "row";
+    const ns = document.createElement("span");
+    ns.textContent = r.name;
+    th.appendChild(ns);
+    tr.appendChild(th);
+
+    const tdP = document.createElement("td");
+    tdP.className = "c-poet";
+    const ps = document.createElement("span");
+    ps.textContent = r.poet;
+    tdP.appendChild(ps);
+    tr.appendChild(tdP);
+
+    const tdC = document.createElement("td");
+    tdC.className = "c-num";
+    const cs = document.createElement("span");
+    cs.textContent = r.count;
+    tdC.appendChild(cs);
+    tr.appendChild(tdC);
+
+    const tdT = document.createElement("td");
+    tdT.className = "c-num";
+    const ts = document.createElement("span");
+    ts.textContent = r.total;
+    tdT.appendChild(ts);
+    tr.appendChild(tdT);
+
+    for (let i = 0; i < maxCols; i++) {
+      const td = document.createElement("td");
+      td.className = "c-cell";
+
+      const cell = document.createElement("div");
+      cell.className = "cell";
+
+      const seg = r.segs[i];
+      if (seg) {
+        const bar = document.createElement("span");
+        bar.className = "bar";
+        bar.style.width = (seg.n * UNIT).toFixed(1) + "px";
+        bar.style.background = colorOf(seg.n);
+        bar.dataset.n = seg.n;
+
+        const line = document.createElement("span");
+        line.className = "line";
+        line.textContent = seg.t;
+
+        cell.append(bar, line);
+        cell.dataset.tipText = `${r.name}（${r.poet}）　第 ${i + 1} 句　${seg.n} 字`;
+      } else {
+        cell.classList.add("void");
+        const dash = document.createElement("span");
+        dash.className = "dash";
+        dash.textContent = "·";
+        cell.appendChild(dash);
+      }
+      td.appendChild(cell);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+
+  /* 悬浮提示 */
+  tbody.addEventListener("mousemove", e => {
+    const cell = e.target.closest(".cell");
+    if (!cell || !cell.dataset.tipText) {
+      tip.classList.remove("on");
+      return;
+    }
+    tip.textContent = cell.dataset.tipText;
+    tip.style.left = e.clientX + "px";
+    tip.style.top = e.clientY + "px";
+    tip.classList.add("on");
+  });
+  tbody.addEventListener("mouseleave", () => tip.classList.remove("on"));
+})();
+
+/* ===== 聚焦：点击色条，其余颜色的条变淡 ===== */
+let focusLen = null;
+const hud = document.getElementById("hud");
+const hudText = document.getElementById("hudText");
+
+function setFocus(n){
+  focusLen = n;
+  document.querySelectorAll(".bar").forEach(b => {
+    const same = Number(b.dataset.n) === n;
+    b.classList.toggle("dim", n !== null && !same);
+    b.classList.toggle("focus", n !== null && same);
+  });
+  if (n === null){
+    hud.hidden = true;
+  } else {
+    const cnt = document.querySelectorAll(".bar.focus").length;
+    hudText.textContent = `已聚焦「${n} 字」句 · 共 ${cnt} 处 · 再点同色条或点空白取消`;
+    hud.hidden = false;
+  }
+}
+
+document.getElementById("tbody").addEventListener("click", e => {
+  const bar = e.target.closest(".bar");
+  if (!bar || !bar.dataset.n) return;
+  const n = Number(bar.dataset.n);
+  setFocus(focusLen === n ? null : n);
+});
+
+document.getElementById("hudClear").addEventListener("click", () => setFocus(null));
+
+document.addEventListener("click", e => {
+  if (focusLen === null) return;
+  if (e.target.closest("#grid") || e.target.closest("#hud")) return;
+  setFocus(null);
+});
+
+/* ===== 统计面板：三种口径对照 ===== */
+(function buildStats(){
+  const S = rows.reduce((a, r) => a + r.count, 0);   // 总句位
+  const C = rows.reduce((a, r) => a + r.total, 0);   // 总字数
+  const T = rows.length;                             // 词牌数
+
+  const segCnt = {}, charCnt = {}, tuneAvg = {};
+  rows.forEach(r => {
+    const m = {};
+    r.segs.forEach(s => { m[s.n] = (m[s.n] || 0) + 1; });
+    Object.keys(m).forEach(k => {
+      const n = Number(k), c = m[k];
+      segCnt[n] = (segCnt[n] || 0) + c;
+      charCnt[n] = (charCnt[n] || 0) + c * n;
+      tuneAvg[n] = (tuneAvg[n] || 0) + c / r.count / T;
+    });
+  });
+
+  const ns = Object.keys(segCnt).map(Number).sort((a, b) => a - b);
+  const pSeg  = n => segCnt[n] / S * 100;
+  const pChar = n => charCnt[n] / C * 100;
+  const pTune = n => tuneAvg[n] * 100;
+  const maxPct = Math.max(...ns.flatMap(n => [pSeg(n), pChar(n), pTune(n)]));
+  const W = 170;
+
+  const table = document.getElementById("statTable");
+
+  const thead = document.createElement("thead");
+  const htr = document.createElement("tr");
+  const h0 = document.createElement("th");
+  h0.innerHTML = "<span>句长</span>";
+  htr.appendChild(h0);
+  ["按句位（现状）", "按字数加权", "按词牌等权"].forEach(t => {
+    const th = document.createElement("th");
+    th.colSpan = 2;
+    const s = document.createElement("span");
+    s.textContent = t;
+    th.appendChild(s);
+    htr.appendChild(th);
+  });
+  thead.appendChild(htr);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  ns.forEach(n => {
+    const tr = document.createElement("tr");
+
+    const tdN = document.createElement("td");
+    tdN.className = "st-name";
+    const sN = document.createElement("span");
+    sN.textContent = n + " 字";
+    tdN.appendChild(sN);
+    tr.appendChild(tdN);
+
+    [pSeg(n), pChar(n), pTune(n)].forEach((p, i) => {
+      const tdT = document.createElement("td");
+      tdT.className = "track";
+      const fill = document.createElement("span");
+      fill.className = "fill" + (i === 2 ? " hatch" : "");
+      fill.style.width = (p / maxPct * W).toFixed(1) + "px";
+      fill.style.background = colorOf(n);
+      tdT.appendChild(fill);
+      tr.appendChild(tdT);
+
+      const tdP = document.createElement("td");
+      tdP.className = "pct";
+      const sP = document.createElement("span");
+      sP.textContent = p.toFixed(1) + "%";
+      tdP.appendChild(sP);
+      tr.appendChild(tdP);
+    });
+
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  /* 点出差异最大的一档 */
+  let worst = ns[0], gap = 0;
+  ns.forEach(n => {
+    const g = Math.abs(pSeg(n) - pTune(n));
+    if (g > gap) { gap = g; worst = n; }
+  });
+
+  document.getElementById("statsNote").innerHTML =
+    `<span>三种口径的分母不同：<b>按句位</b>是每句记一票（长调因句多而被放大）；<b>按字数加权</b>是每字记一票（长句被放大）；<b>按词牌等权</b>是先在每个词牌内部算占比、再对 ${T} 个词牌求平均（消除长调压制，最接近“某调子里这句话有多常见”）。</span><br>` +
+    `<span>本次差异最大的是 <b>${worst} 字句</b>：句位口径 ${pSeg(worst).toFixed(1)}%，词牌等权口径 ${pTune(worst).toFixed(1)}%，相差 ${gap.toFixed(1)} 个百分点——这一档最受样本中长调多少的影响，引用时要谨慎。</span>`;
+})();
+
+/* ===== 页脚 ===== */
+(function buildFoot(){
+  const n = rows.length;
+  const segTotal = rows.reduce((a, r) => a + r.count, 0);
+  const first = rows[0], last = rows[rows.length - 1];
+  document.getElementById("footer").innerHTML =
+    `<span><b>${n}</b> 个词牌 · <b>${segTotal}</b> 个句读位置 · 句数区间 <b>${first.count}–${last.count}</b> 句（${first.name} → ${last.name}）· 最长句 <b>${MAX_LEN}</b> 字</span><br>` +
+    `<span>口径：例词各取该词牌最知名一首，<b>按原文标点断句</b>，领字、三字顿并入本句，上下片合并按序排列；字数为汉字数，不含标点。定宽字体下每字 12px，<b>条形右端与例句文字右端严格对齐</b>。</span>`;
+})();
+</script>
+</body>
+</html>
